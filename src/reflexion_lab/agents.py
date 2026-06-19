@@ -28,11 +28,18 @@ class BaseAgent:
                 traces.append(trace)
                 break
             
-            # TODO: Học viên triển khai logic Reflexion tại đây
-            # 1. Kiểm tra nếu agent_type là 'reflexion' và chưa hết số lần attempt
-            # 2. Gọi hàm reflector để lấy nội dung reflection
-            # 3. Cập nhật reflection_memory để Actor dùng cho lần sau
-            pass
+            # --- CODE HOÀN THIỆN TODO THỰC THI REFLEXION LOOP ---
+            if self.agent_type == "reflexion" and attempt_id < self.max_attempts:
+                # 1. Gọi hàm reflector để nhận bài học kinh nghiệm tự động
+                reflection = reflector(example, attempt_id, judge)
+                reflections.append(reflection)
+                
+                # 2. Gán thông tin phản tư vào trace hiện tại để theo dõi lịch sử
+                trace.reflection = reflection
+                
+                # 3. Cập nhật ký ức phản tư để Actor sử dụng ở vòng lặp sau
+                memory_entry = f"Lần thử {attempt_id} sai vì: {reflection.failure_reason}. Bài học: {reflection.lesson}. Chiến thuật mới: {reflection.next_strategy}"
+                reflection_memory.append(memory_entry)
             traces.append(trace)
         total_tokens = sum(t.token_estimate for t in traces)
         total_latency = sum(t.latency_ms for t in traces)
